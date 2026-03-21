@@ -1,13 +1,13 @@
 {
-  "background_color": "#a94949",
+  "background_color": "#922626",
   "dir": "ltr",
   "display": "standalone",
-  "name": "hussaini-developer.github",
+  "name": "Race game",
   "orientation": "any",
   "scope": "/",
-  "short_name": "hussaini-developer.github",
+  "short_name": "Rcdpk",
   "start_url": "/",
-  "theme_color": "#1c8cb8",
-  "id": "Race pk",
-  "description": "The deacription"
+  "theme_color": "#2e0d0d",
+  "id": "2314",
+  "description": "It's meant to race."
 }
