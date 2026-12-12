@@ -61,6 +61,10 @@ mkdir -p "$ROOT/dist"
 
 echo "== sign =="
 "$BT/apksigner" sign \
+  --v1-signing-enabled true \
+  --v2-signing-enabled true \
+  --v3-signing-enabled true \
+  --min-sdk-version 21 \
   --ks "$BUILD/debug.keystore" \
   --ks-key-alias fighterbot \
   --ks-pass pass:fighterbot \
