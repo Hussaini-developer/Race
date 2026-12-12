@@ -1,0 +1,9 @@
+package android.graphics;
+
+public class RectF {
+    public float left, top, right, bottom;
+    public RectF() {}
+    public RectF(float l, float t, float r, float b) { left = l; top = t; right = r; bottom = b; }
+    public void set(float l, float t, float r, float b) { left = l; top = t; right = r; bottom = b; }
+    public void set(RectF o) { left = o.left; top = o.top; right = o.right; bottom = o.bottom; }
+}
