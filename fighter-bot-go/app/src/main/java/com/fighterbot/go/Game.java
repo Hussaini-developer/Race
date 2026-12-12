@@ -2,6 +2,8 @@ package com.fighterbot.go;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -28,6 +30,10 @@ public class Game implements Fight.Effects, Input.FightActions {
     public final Screens screens = new Screens();
     public final Audio audio;
 
+    public Bitmap menuBg;
+    public Bitmap[] rivalPortraits = new Bitmap[Opponents.LADDER.length];
+    public Bitmap playerPortrait;
+
     private float time;
     private float shakeX, shakeY, shakeMag;
     private float zoom = 1, zoomTarget = 1;
@@ -50,6 +56,20 @@ public class Game implements Fight.Effects, Input.FightActions {
         progress = Progress.deserialize(prefs.getString("progress", null));
         audio = new Audio(ctx);
         audio.crowdLoop(ctx);
+        loadArt(ctx);
+    }
+
+    private void loadArt(Context ctx) {
+        try {
+            menuBg = BitmapFactory.decodeStream(ctx.getAssets().open("renders/menu_bg.jpg"));
+            for (int i = 0; i < rivalPortraits.length; i++) {
+                rivalPortraits[i] = BitmapFactory.decodeStream(
+                        ctx.getAssets().open("renders/rival" + i + ".jpg"));
+            }
+            playerPortrait = BitmapFactory.decodeStream(ctx.getAssets().open("renders/player.jpg"));
+        } catch (Exception e) {
+            menuBg = null;
+        }
     }
 
     public void save(Context ctx) {
@@ -88,7 +108,7 @@ public class Game implements Fight.Effects, Input.FightActions {
         }
     }
 
-    private Input input;
+    public Input input;
 
     public void attachInput(Input input) {
         this.input = input;
@@ -209,12 +229,12 @@ public class Game implements Fight.Effects, Input.FightActions {
 
     // ----------------------------------------------------------- match flow
 
-    private void startFight() {
+    public void startFight() {
         Opponents.Rival rival = Opponents.get(Math.min(progress.ladderIndex, Opponents.LADDER.length - 1));
-        fight = new Fight(this, rival, progress, System.currentTimeMillis());
         hud.resetLag();
         particles.clear();
         announces.clear();
+        fight = new Fight(this, rival, progress, System.currentTimeMillis());
         screen = SC_FIGHT;
         zoom = 1;
         zoomTarget = 1;
@@ -268,11 +288,11 @@ public class Game implements Fight.Effects, Input.FightActions {
         switch (screen) {
             case SC_MENU:
                 screens.beginFrame(time);
-                screens.drawMenu(c, progress);
+                screens.drawMenu(c, progress, menuBg);
                 break;
             case SC_LADDER:
                 screens.beginFrame(time);
-                screens.drawLadder(c, progress);
+                screens.drawLadder(c, progress, rivalPortraits);
                 break;
             case SC_WORKSHOP:
                 screens.beginFrame(time);
@@ -280,9 +300,11 @@ public class Game implements Fight.Effects, Input.FightActions {
                 break;
             case SC_RESULT:
                 screens.beginFrame(time);
+                Bitmap winnerArt = resultVictory ? playerPortrait
+                        : rivalPortraits[Math.max(0, Math.min(rivalPortraits.length - 1, progress.ladderIndex))];
                 screens.drawResult(c, resultVictory, Opponents.get(
                                 Math.max(0, Math.min(Opponents.LADDER.length - 1, progress.ladderIndex - (resultVictory ? 1 : 0)))),
-                        resultCredits, progress, resultChampion);
+                        resultCredits, progress, resultChampion, winnerArt);
                 break;
             case SC_CHAMPION:
                 screens.beginFrame(time);

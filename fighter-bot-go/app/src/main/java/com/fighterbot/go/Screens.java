@@ -1,7 +1,9 @@
 package com.fighterbot.go;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -54,8 +56,16 @@ public class Screens {
 
     // ------------------------------------------------------------------ menu
 
-    public void drawMenu(Canvas c, Progress progress) {
-        backdrop(c);
+    public void drawMenu(Canvas c, Progress progress, Bitmap menuBg) {
+        if (menuBg != null) {
+            c.drawBitmap(menuBg, null, rectF(0, 0, 1600, 900), null);
+            paint.setShader(new LinearGradient(0, 0, 0, 900,
+                    0x88101420, 0xE8060810, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, 1600, 900, paint);
+            paint.setShader(null);
+        } else {
+            backdrop(c);
+        }
 
         // logo
         paint.setFakeBoldText(true);
@@ -103,7 +113,7 @@ public class Screens {
 
     // ---------------------------------------------------------------- ladder
 
-    public void drawLadder(Canvas c, Progress progress) {
+    public void drawLadder(Canvas c, Progress progress, Bitmap[] portraits) {
         backdrop(c);
         header(c, "CIRCUIT LADDER");
 
@@ -125,13 +135,22 @@ public class Screens {
                 paint.setStyle(Paint.Style.FILL);
             }
 
-            // bot chip
-            paint.setColor(r.colors[0]);
-            rect.set(240, y + 16, 300, y + 68);
-        c.drawRoundRect(rect, 10, 10, paint);
-            paint.setColor(r.colors[3]);
-            rect.set(250, y + 30, 290, y + 42);
-        c.drawRoundRect(rect, 6, 6, paint);
+            // bot portrait
+            rectF(236, y + 6, 312, y + 78);
+            paint.setColor(0xFF0A0E16);
+            c.drawRoundRect(rect, 10, 10, paint);
+            if (portraits != null && portraits[i] != null) {
+                c.drawBitmap(portraits[i],
+                        new Rect(96, 40, 416, 600),
+                        rectF(240, y + 10, 308, y + 74), null);
+            } else {
+                paint.setColor(r.colors[0]);
+                rect.set(240, y + 16, 300, y + 68);
+                c.drawRoundRect(rect, 10, 10, paint);
+                paint.setColor(r.colors[3]);
+                rect.set(250, y + 30, 290, y + 42);
+                c.drawRoundRect(rect, 6, 6, paint);
+            }
 
             paint.setFakeBoldText(true);
             paint.setTextSize(34);
@@ -192,8 +211,19 @@ public class Screens {
             boolean maxed = lvl >= Progress.MAX_LEVEL;
             int cost = Progress.upgradeCost(lvl);
             boolean can = progress.credits >= cost && !maxed;
+            int btnColor = maxed ? 0xFF3A4258 : (can ? 0xFF1FA87A : 0xFF2E3A52);
+            paint.setShader(new LinearGradient(1150, y + 18, 1150, y + 90,
+                    brighten(btnColor, 1.25f), darken(btnColor, 0.7f), Shader.TileMode.CLAMP));
+            rect.set(1150, y + 18, 1350, y + 90);
+            c.drawRoundRect(rect, 14, 14, paint);
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(2);
+            paint.setColor(can ? 0x88FFFFFF : 0x33556070);
+            c.drawRoundRect(rect, 14, 14, paint);
+            paint.setStyle(Paint.Style.FILL);
             UiButton b = new UiButton(1150, y + 18, 200, 72,
-                    maxed ? "MAX" : ("BUY " + cost), null, can ? 0xFF1FA87A : 0xFF2E3A52, ID_BUY0 + i);
+                    maxed ? "MAX" : ("BUY " + cost), null, btnColor, ID_BUY0 + i);
             b.enabled = can;
             buttons.add(b);
             paint.setFakeBoldText(true);
@@ -209,8 +239,11 @@ public class Screens {
 
     // --------------------------------------------------------------- results
 
-    public void drawResult(Canvas c, boolean victory, Opponents.Rival rival, int credits, Progress progress, boolean champion) {
+    public void drawResult(Canvas c, boolean victory, Opponents.Rival rival, int credits, Progress progress, boolean champion, Bitmap winnerArt) {
         c.drawColor(0x90050810);
+        if (winnerArt != null) {
+            c.drawBitmap(winnerArt, new Rect(96, 40, 416, 600), rectF(1140, 160, 1500, 610), null);
+        }
 
         paint.setFakeBoldText(true);
         paint.setTextAlign(Paint.Align.CENTER);
@@ -241,6 +274,11 @@ public class Screens {
     }
 
     // -------------------------------------------------------------- helpers
+
+    private RectF rectF(float l, float t, float r, float b) {
+        rect.set(l, t, r, b);
+        return rect;
+    }
 
     private void backdrop(Canvas c) {
         paint.setShader(new LinearGradient(0, 0, 0, 900,

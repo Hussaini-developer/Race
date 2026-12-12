@@ -60,11 +60,37 @@ app/src/main/java/com/fighterbot/go/
 tools/
   make_sounds.py      regenerates all WAV assets from scratch
   make_icons.py       regenerates launcher icons
+  blender/            Blender headless scene: robot portraits + menu backdrop
+  jvm-shim/           android.graphics software shim for desktop rendering
+  harness/            screenshot harness - renders real game frames to PNG
+  qa_check.py         pixel-level visual QA assertions
   build_apk.sh        full manual APK build pipeline
   logic-test/         JVM fuzz + invariant test suite
 dist/
   fighterbotgo-1.0.0.apk
+screenshots/
+  fight_video.gif     rendered gameplay footage
+  *.png               key screens (menu, ladder, workshop, fight, KO)
 ```
+
+## Visual QA pipeline
+
+The game renders identically on desktop through a software implementation of
+the android.graphics subset it uses (`tools/jvm-shim`), so real gameplay
+frames can be captured, reviewed and asserted against automatically:
+
+```bash
+java -cp <shim+game> com.fighterbot.go.ShotHarness   # 52 frames
+python3 tools/qa_check.py                            # pixel assertions
+```
+
+Character portraits and the menu backdrop are rendered with Blender 4.2
+(Cycles) from a fully procedural robot model: `tools/blender/make_renders.py`.
+
+## Compatibility
+
+- Signed with v1 (JAR) + v2 + v3 schemes for all Android versions
+- minSdk 21 (Android 5.0+), targetSdk 34
 
 ## Building
 
