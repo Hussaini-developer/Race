@@ -69,9 +69,9 @@ echo "== sign =="
   --ks-key-alias fighterbot \
   --ks-pass pass:fighterbot \
   --key-pass pass:fighterbot \
-  --out "$ROOT/dist/fighterbotgo-1.0.0.apk" \
+  --out "$ROOT/dist/fighterbotgo-1.0.1-debug.apk" \
   aligned.apk
 
-"$BT/apksigner" verify --verbose "$ROOT/dist/fighterbotgo-1.0.0.apk" | head -8
-echo "== OK: $ROOT/dist/fighterbotgo-1.0.0.apk =="
+"$BT/apksigner" verify --verbose "$ROOT/dist/fighterbotgo-1.0.1-debug.apk" | head -8
+echo "== OK: $ROOT/dist/fighterbotgo-1.0.1-debug.apk =="
 ls -la "$ROOT/dist/"
